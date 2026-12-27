@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ChronoIcon 3.0 — Creator Studio for Windows</title>
+<meta name="description" content="Stop making Roblox update icons by hand. Customize &amp; auto-schedule live countdowns in one click.">
+<meta name="theme-color" content="#09090F">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ChronoIcon 3.0 — Creator Studio">
+<meta property="og:description" content="Stop making Roblox update icons by hand. Customize &amp; auto-schedule live countdowns in one click.">
+<!-- Link preview picture: once the site is live, put your full address here and uncomment.
+<meta property="og:image" content="https://YOUR-SITE/logo.png"> -->
+<link rel="icon" id="favicon" href="./logo.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Montserrat:wght@900&display=swap">
+
+<style>
+/* =====================================================================
+   EDIT ME: everything you are likely to change is in this block
+   ===================================================================== */
+:root {
+  /* BACKGROUND IMAGE
+     none              = the default dark-purple theme
+     url('./bg.jpg')   = your own picture (put bg.jpg next to this file) */
+  --custom-bg-image: none;
+
+  /* How much your picture is darkened so the buttons stay readable.
+     0 = not at all, 1 = fully dark. Only used when a picture is set above;
+     the default purple theme always gets 0 automatically. */
+  --bg-dimmer-opacity: 0.75;
+
+  /* Glass panel behind the buttons.
+     transparent = no panel at all, just floating buttons */
+  --card-backdrop: rgba(21, 21, 31, 0.72);
+
+  --logo-height: clamp(136px, 36vw, 200px);
+  --accent: #8B5CF6;
+  --text: #F8FAFC;
+  --bg: #09090F;
+  --radius: 16px;
+}
+/* ===================== end of the easy settings ===================== */
+
+:root {
+  --text-soft: #C3BFD6;
+  --accent-deep: #7440EA;
+  --accent-edge: #4C1FB0;
+  --line: rgba(255, 255, 255, 0.12);
+  --dimmer: var(--bg-dimmer-opacity);
+}
+:root.default-bg { --dimmer: 0; }   /* set by the small script below */
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  background: var(--bg);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  font-family: "Manrope", system-ui, "Segoe UI", sans-serif;
+  font-weight: 500;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Background layers (never catch taps) ---------- */
+.bg, .bg > * {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+}
+.bg { z-index: -1; overflow: hidden; }
+.bg-theme {
+  background:
+    radial-gradient(90% 60% at 50% -8%, rgba(139, 92, 246, 0.34), transparent 70%),
+    radial-gradient(70% 50% at 100% 104%, rgba(91, 47, 196, 0.26), transparent 72%),
+    var(--bg);
+}
+.bg-image  { background: var(--custom-bg-image) center / cover no-repeat; }
+.bg-dimmer { background: var(--bg); opacity: var(--dimmer); }
+
+/* ---------- Layout ---------- */
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  padding:
+    calc(28px + env(safe-area-inset-top))
+    calc(18px + env(safe-area-inset-right))
+    24px
+    calc(18px + env(safe-area-inset-left));
+  display: grid;
+  align-content: center;
+  gap: 26px;
+}
+.hero { display: grid; justify-items: center; text-align: center; min-width: 0; }
+
+/* Logo: no box, border or fill. The shadow follows the PNG's own pixels. */
+.logo {
+  display: block;
+  height: var(--logo-height);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  background: none;
+  border: 0;
+  filter: drop-shadow(0 0 24px rgba(139, 92, 246, 0.45));
+}
+.logo-fallback { display: none; }
+.logo-missing img.logo { display: none; }
+.logo-missing .logo-fallback { display: block; }
+
+h1 {
+  margin: 16px 0 0;
+  font-family: "Montserrat", "Arial Black", sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.75rem, 9.2vw, 3.1rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.badge {
+  margin: 12px 0 0;
+  padding: 5px 14px;
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.14);
+  color: #DDD3FF;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.tagline {
+  margin: 16px 0 0;
+  max-width: 34ch;
+  color: var(--text-soft);
+  font-size: 1.0625rem;
+  text-wrap: balance;
+}
+
+/* ---------- Buttons ---------- */
+.card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card-backdrop);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+/* Added automatically when --card-backdrop is transparent */
+.no-card .card {
+  padding: 0;
+  border-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 66px;
+  padding: 11px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, box-shadow 0.2s ease,
+              background-color 0.2s ease, border-color 0.2s ease;
+}
+.no-card .btn:not(.btn-primary) {
+  background: rgba(21, 21, 31, 0.6);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.btn svg { flex: none; width: 26px; height: 26px; }
+.btn:not(.btn-primary) svg { color: #B79CFF; }
+.btn-text { min-width: 0; line-height: 1.3; }
+.btn-title { display: block; font-size: 1.0313rem; font-weight: 700; }
+.btn-sub { display: block; color: var(--text-soft); font-size: 0.875rem; font-weight: 600; }
+
+.btn-primary {
+  min-height: 74px;
+  margin-bottom: 6px;
+  justify-content: center;
+  gap: 12px;
+  padding-inline: 14px;
+  border-color: rgba(255, 255, 255, 0.22);
+  background: linear-gradient(180deg, var(--accent), var(--accent-deep));
+  box-shadow: 0 5px 0 var(--accent-edge), 0 10px 34px rgba(139, 92, 246, 0.5);
+}
+.btn-primary .btn-title { font-size: clamp(1.0625rem, 4.9vw, 1.3125rem); font-weight: 800; }
+.btn-primary .btn-sub { color: #FFFFFF; font-weight: 700; }
+.shimmer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.shimmer::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+  transform: translateX(-120%);
+  animation: shimmer 5.5s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0%, 62% { transform: translateX(-120%); }
+  100%    { transform: translateX(340%); }
+}
+
+/* Hover only where there is a real mouse, so glows don't stick after a tap */
+@media (hover: hover) {
+  .btn:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.5);
+    background-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 26px rgba(255, 255, 255, 0.2);
+  }
+  .btn-primary:hover {
+    border-color: rgba(255, 255, 255, 0.75);
+    box-shadow: 0 5px 0 var(--accent-edge), 0 0 36px rgba(255, 255, 255, 0.38);
+  }
+}
+.btn:active { transform: translateY(1px) scale(0.985); background-color: rgba(255, 255, 255, 0.14); }
+.btn-primary:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--accent-edge), 0 4px 20px rgba(139, 92, 246, 0.5);
+}
+.btn:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; }
+
+footer {
+  padding:
+    8px
+    calc(20px + env(safe-area-inset-right))
+    calc(24px + env(safe-area-inset-bottom))
+    calc(20px + env(safe-area-inset-left));
+  color: var(--text-soft);
+  font-size: 0.875rem;
+  text-align: center;
+  text-wrap: balance;
+}
+footer p { margin: 0; }
+
+/* ---------- Desktop: artwork and title left, buttons right ---------- */
+@media (min-width: 960px) {
+  :root { --logo-height: clamp(200px, 34vh, 300px); }
+  .page {
+    max-width: 1120px;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 64px;
+    padding: 48px 40px;
+  }
+  .hero { justify-items: start; text-align: left; }
+  h1 { margin-top: 24px; font-size: 3.4rem; }
+  .badge { margin-top: 16px; }
+  .tagline { margin-top: 20px; font-size: 1.25rem; }
+  .card { padding: 20px; gap: 14px; }
+  .no-card .card { padding: 0; }
+  .btn { min-height: 74px; padding-inline: 22px; }
+  .btn-primary { min-height: 84px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer { display: none; }
+  .btn { transition: none; }
+}
+</style>
+
+<script>
+/* Reads the settings above before the page is drawn, so nothing flickers. */
+(function () {
+  var root = document.documentElement;
+  var css = getComputedStyle(root);
+  var image = css.getPropertyValue('--custom-bg-image').trim();
+  var card = css.getPropertyValue('--card-backdrop').trim();
+  if (!image || image === 'none') root.classList.add('default-bg');
+  if (!card || card === 'transparent' || card === 'none') root.classList.add('no-card');
+})();
+/* Runs only if logo.png can't be loaded. */
+function logoMissing() {
+  document.documentElement.classList.add('logo-missing');
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#8B5CF6" d="M7 3h18v3h-2c0 5-2 7.500-5 10 3 2.500 5 5 5 10h2v3H7v-3h2c0-5 2-7.500 5-10-3-2.500-5-5-5-10H7z"/></svg>';
+  document.getElementById('favicon').href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+</script>
+</head>
+
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="bg-theme"></div>
+  <div class="bg-image"></div>
+  <div class="bg-dimmer"></div>
+  <canvas id="stardust"></canvas>
+</div>
+
+<main class="page">
+  <header class="hero">
+    <img class="logo" src="./logo.png" alt="ChronoIcon logo" onerror="logoMissing()">
+
+    <!-- Backup hourglass, only shown if logo.png isn't found -->
+    <svg class="logo logo-fallback" viewBox="0 0 160 200" role="img" aria-label="ChronoIcon hourglass">
+      <defs>
+        <linearGradient id="g-frame" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#C4B0FF"/><stop offset="1" stop-color="#8B5CF6"/>
+        </linearGradient>
+        <linearGradient id="g-sand" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#F8FAFC"/><stop offset="1" stop-color="#B79CFF"/>
+        </linearGradient>
+        <clipPath id="glass">
+          <path d="M36 28C36 66 54 84 72 100C54 116 36 134 36 172H124C124 134 106 116 88 100C106 84 124 66 124 28Z"/>
+        </clipPath>
+      </defs>
+      <g clip-path="url(#glass)">
+        <rect x="30" y="20" width="100" height="160" fill="#8B5CF6" opacity="0.16"/>
+        <path d="M30 58Q80 70 130 58V101H30Z" fill="url(#g-sand)"/>
+        <rect x="78" y="98" width="4" height="60" fill="#F8FAFC"/>
+        <path d="M30 172C52 166 66 138 80 138S108 166 130 172V180H30Z" fill="url(#g-sand)"/>
+      </g>
+      <path d="M36 28C36 66 54 84 72 100C54 116 36 134 36 172M124 28C124 66 106 84 88 100C106 116 124 134 124 172"
+            fill="none" stroke="url(#g-frame)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M50 42C52 58 58 69 66 79" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+      <rect x="18" y="12" width="124" height="18" rx="9" fill="url(#g-frame)"/>
+      <rect x="18" y="170" width="124" height="18" rx="9" fill="#8B5CF6"/>
+    </svg>
+
+    <h1>CHRONOICON 3.0</h1>
+    <p class="badge">Windows PC • v3.0.0</p>
+    <p class="tagline">Stop making Roblox update icons by hand. Customize &amp; auto-schedule live countdowns in one click.</p>
+  </header>
+
+  <nav class="card" aria-label="ChronoIcon links">
+    <a class="btn btn-primary" href="https://github.com/minionracer2010-max/chronoicon-releases/releases/latest">
+      <span class="shimmer" aria-hidden="true"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500v11.500M7 10.500l5 5 5-5M4 20.500h16"/></svg>
+      <span class="btn-text"><span class="btn-title">Official Windows Download</span> <span class="btn-sub">from GitHub</span></span>
+    </a>
+
+    <a class="btn" href="https://www.youtube.com/@ChronoIconStudio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="5" width="19" height="14" rx="4"/><path d="M10 9.200v5.600l4.800-2.800z" fill="currentColor"/></svg>
+      <span class="btn-text"><span class="btn-title">YouTube Tutorials &amp; Demos</span> <span class="btn-sub">@ChronoIconStudio</span></span>
+    </a>
+
+    <a class="btn" href="https://www.tiktok.com/@chronoicon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.500V5l11-2v12.500"/><circle cx="6" cy="17.500" r="3"/><circle cx="17" cy="15.500" r="3"/></svg>
+      <span class="btn-text"><span class="btn-title">TikTok</span> <span class="btn-sub">@chronoicon</span></span>
+    </a>
+
+    <a class="btn" href="https://github.com/minionracer2010-max/chronoicon-releases">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12.500" rx="2.500"/><path d="M12 16.500V20.500M8 20.500h8"/></svg>
+      <span class="btn-text"><span class="btn-title">View All Releases &amp; Changelog</span></span>
+    </a>
+  </nav>
+</main>
+
+<footer><p>Available for Windows 10/11 • Microsoft Store &amp; Mobile Coming Soon</p></footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* On computers, open links in a new tab. Phones stay in the same tab,
+     because in-app browsers such as TikTok's can ignore new-tab links. */
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.btn').forEach(function (a) {
+      a.target = '_blank';
+      a.rel = 'noopener';
+    });
+  }
+
+  /* Violet stardust, falling slowly like hourglass sand */
+  var canvas = document.getElementById('stardust');
+  var ctx = canvas.getContext && canvas.getContext('2d');
+  if (!ctx) return;
+
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var COLORS = ['139,92,246', '183,156,255', '233,225,255'];
+  var sprites = COLORS.map(function (rgb) {
+    var s = document.createElement('canvas');
+    s.width = s.height = 64;
+    var c = s.getContext('2d');
+    var g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(' + rgb + ',1)');
+    g.addColorStop(0.18, 'rgba(' + rgb + ',0.75)');
+    g.addColorStop(0.45, 'rgba(' + rgb + ',0.16)');
+    g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, 64, 64);
+    return s;
+  });
+
+  var w = 0, h = 0, dust = [], frame = 0, last = 0;
+
+  function grain() {
+    var depth = Math.random();
+    return {
+      x: Math.random() * w, y: Math.random() * h,
+      size: 4 + depth * 9, speed: 5 + depth * 13,
+      sway: 4 + Math.random() * 10, phase: Math.random() * 6.283,
+      alpha: 0.25 + depth * 0.5,
+      sprite: sprites[Math.floor(Math.random() * sprites.length)]
+    };
+  }
+  function resize() {
+    var nw = canvas.clientWidth, nh = canvas.clientHeight;
+    if (nw === w && nh === h) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dust.forEach(function (p) { p.x *= nw / (w || nw); p.y *= nh / (h || nh); });
+    w = nw; h = nh;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var count = Math.max(34, Math.min(90, Math.round(w * h / 13000)));
+    while (dust.length < count) dust.push(grain());
+    dust.length = count;
+    if (still.matches) draw(0);
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, w, h);
+    dust.forEach(function (p) {
+      ctx.globalAlpha = p.alpha * (0.7 + 0.3 * Math.sin(t * 0.9 + p.phase));
+      ctx.drawImage(p.sprite, p.x + Math.sin(t * 0.35 + p.phase) * p.sway - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    });
+  }
+  function tick(now) {
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    dust.forEach(function (p) {
+      p.y += p.speed * dt;
+      if (p.y > h + 14) { p.y = -14; p.x = Math.random() * w; }
+    });
+    draw(now / 1000);
+    frame = requestAnimationFrame(tick);
+  }
+  function start() {
+    cancelAnimationFrame(frame);
+    if (still.matches || document.hidden) { draw(0); return; }
+    last = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+
+  resize();
+  start();
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', start);
+  if (still.addEventListener) still.addEventListener('change', start);
+})();
+</script>
+</body>
+</html>
